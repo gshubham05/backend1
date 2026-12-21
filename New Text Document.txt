@@ -1,0 +1,33 @@
+
+import data from "@/data/instagramData.json";
+import { notFound } from "next/navigation";
+
+export default async function ProfilePage({ params }) {
+  const { slug } = await params;
+
+  const profile = data.profiles.find(
+    (item) => item.slug === slug
+  );
+
+  if (!profile) {
+    notFound();
+  }
+
+  return (
+    <div>
+      <img
+        src={profile.profileImage}
+        alt={profile.fullName}
+        width="120"
+      />
+
+      <h1>{profile.fullName}</h1>
+      <p>@{profile.username}</p>
+      <p>{profile.bio}</p>
+
+      <p>Posts: {profile.postsCount}</p>
+      <p>Followers: {profile.followers}</p>
+      <p>Following: {profile.following}</p>
+    </div>
+  );
+}

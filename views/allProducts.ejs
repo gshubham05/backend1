@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%=title%></title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+</head>
+<body class="bg-gray-600 text-white">   
+    <h1>Welcome to <%=name%></h1>
+
+    <div class="flex justify-center gap-4 items-center fler-wrap">
+        <%if(res.length>0){%>
+       
+            <%res.forEach((i)=>{%>
+                <div class="h-[200px] w-[200px] rounded bg-black text-white">
+            <h1><%=i.name%></h1>
+            <h1><%=i.email%></h1>
+            <h1><%=i.password%></h1>
+        </div>
+            <%})%>
+        <%}else{%>
+            <h2>data nahi hain </h2>
+            <%}%>
+    </div>
+</body>
+</html>
+
+

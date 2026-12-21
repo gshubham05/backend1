@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <script src="https://cdn.jsdelivr.net/npm/axios@1.22.0/dist/axios.min.js"></script>
+</head>
+<body>
+
+    <form onsubmit="fetchData(event)">
+        <h1>Login</h1>
+        <input type="text" name="email">
+        <input type="text" name="pwd">
+        <button>login</button>
+    </form>
+    
+    <script>
+        
+        let name1 = document.querySelectorAll("input")[0]
+        let pwd1 = document.querySelectorAll("input")[1]
+
+        async function fetchData(event){
+            event.preventDefault()
+            let email = name1.value
+            let pwd = pwd1.value
+            console.log(email,pwd)
+            let d = await axios.post("http://localhost:8000/admin/login",{email,pwd})
+            console.log(d.data.path)
+            if(d.data.success){
+                window.location.href=d.data.path
+                alert(d.data.message)
+            }
+
+
+            // post(baseurl,data object,config object)
+        }
+
+
+        axios.post(url,dataobject,configobject)
+    </script>
+</body>
+</html>
