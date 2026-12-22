@@ -1,8 +1,11 @@
 import express from "express";
-
+import cors from "cors";
+import bcrypt from "bcrypt";
 let app = express();
+
 app.use(express.json());
 app.use(express.urlencoded());
+app.use(cors());
 
 app.set("view engine", "ejs");
 
@@ -29,9 +32,39 @@ app.get("/admin/registration", (req, res) => {
 
 // data send from registration to backend
 app.post("/admin/registration", (req, res) => {
-  registration.push(req.body);
+  let { email, name, pwd } = req.body;
+  let isEmail = registration.find((i) => i.email == email);
   console.log(req.body);
-  res.redirect("/admin/login");
+
+  if (isEmail) {
+    return res.json({
+      message: "User already exist",
+      success: true,
+      registration,
+    });
+  }
+
+  // bcrypt
+
+  bcrypt.genSalt(10, (err, salt) => {
+    console.log(salt);
+    bcrypt.hash(pwd, salt, (err, hash) => {
+      console.log(hash);
+      registration.push({
+        name,
+        email,
+        pwd: hash,
+      });
+    });
+  });
+
+  // bcrypt
+  res.json({
+    message: "Successfully Registered",
+    success: true,
+    registration,
+  });
+
 });
 
 app.get("/admin/login", (req, res) => {
