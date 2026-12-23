@@ -10,16 +10,28 @@ app.use(cors());
 app.set("view engine", "ejs");
 
 let registration = [
-  { name: "codeware", email: "codewareittech@gmail.com", pwd: "123" },
+  {
+    email: "codewareit@gmail.com",
+    name: "codewareIT",
+    pwd: "$2b$10$7g3MNoFml4DJ5Z.2mHKSGOXDBbXaM/qEytyNgrpjQgFADtuSohbuW",
+  },
+  {
+    email: "codeware@gmail.com",
+    name: "codeware",
+    pwd: "$2b$10$GKjMsaTPMN/Ez3kb3qQYFe4P9yUIBrypa5tylvM/xHgLmjMm87Ffy",
+  },
 ];
+
 app.get("/", (req, res) => {
   console.log(registration);
   res.render("index");
 });
+
 app.get("/home", (req, res) => {
   let title = "NEW PAGE";
   res.render("allProducts.ejs", { title, name: "Karan", res: registration });
 });
+
 app.post("/send", (req, res) => {
   registration.push(req.body);
   console.log(req.body);
@@ -31,7 +43,7 @@ app.get("/admin/registration", (req, res) => {
 });
 
 // data send from registration to backend
-app.post("/admin/registration", (req, res) => {
+app.post("/admin/registration", async (req, res) => {
   let { email, name, pwd } = req.body;
   let isEmail = registration.find((i) => i.email == email);
   console.log(req.body);
@@ -46,32 +58,35 @@ app.post("/admin/registration", (req, res) => {
 
   // bcrypt
 
-  bcrypt.genSalt(10, (err, salt) => {
-    console.log(salt);
-    bcrypt.hash(pwd, salt, (err, hash) => {
-      console.log(hash);
-      registration.push({
-        name,
-        email,
-        pwd: hash,
-      });
-    });
+  // bcrypt.genSalt(10,(err,salt)=>{
+  //   console.log(salt)
+  //   bcrypt.hash("k",salt,(err,hash)=>{
+  //     console.log(hash)
+  //   })
+  // })
+
+  let d = await bcrypt.hash(pwd, 10);
+  console.log(d);
+
+  registration.push({
+    email,
+    name,
+    pwd: d,
   });
 
-  // bcrypt
+  // // bcrypt
   res.json({
     message: "Successfully Registered",
     success: true,
     registration,
   });
-
 });
 
 app.get("/admin/login", (req, res) => {
   res.render("login");
 });
 
-app.post("/admin/login", (req, res) => {
+app.post("/admin/login", async (req, res) => {
   let { email, pwd } = req.body;
   // first check the email
   let isEmail = registration.find((i) => i.email == email);
@@ -80,23 +95,22 @@ app.post("/admin/login", (req, res) => {
     return res.json({
       message: "User not exist",
       success: true,
-      path: "/admin/registration",
     });
   }
 
   // check the password
-  if (!(isEmail.pwd == pwd)) {
+  let isPwd = await bcrypt.compare(pwd, isEmail.pwd);
+  if (!isPwd) {
     return res.json({
       message: "invalid credentials",
       success: true,
-      path: "/admin/login",
     });
   }
 
   res.json({
     message: `Welcome to ${isEmail.name}`,
     success: true,
-    path: "/",
+    isEmail,
   });
 });
 
